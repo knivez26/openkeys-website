@@ -21,6 +21,13 @@
     .ios-preview-grid { align-items: center; }
     .ios-preview-grid .app-frame { min-width: 0; }
     .ios-preview-grid img { display: block; width: 100%; height: auto; }
+    .app-store-badge { display: inline-flex; align-items: center; height: 54px; border-radius: 9px; line-height: 0; }
+    .app-store-badge img, .ios-preview-grid .app-store-badge img { display: block; width: auto; height: 54px; }
+    .app-store-badge:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    .ios-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px; }
+    .price-badge { display: flex; justify-content: center; margin-top: 12px; }
+    .cta-stores { display: inline-flex; vertical-align: middle; margin: 25px 0 0 8px; }
+    @media (max-width: 650px) { .hero-actions .app-store-badge { justify-content: center; } .cta-stores { display: flex; justify-content: center; margin: 14px 0 0; } }
     .final-cta .button { margin: .25rem; }
   </style>
 <link rel="stylesheet" href="assets/css/ads.css?v=1"></head>
@@ -41,7 +48,7 @@
         <span class="eyebrow"><i></i> Built for live keyboard players</span>
         <h1>Your live keyboard rig,<br><em>in one app.</em></h1>
         <p>Layer SoundFonts, save a patch for each song, and switch scenes as you play. Connect a MIDI keyboard or play from the touchscreen.</p>
-        <div class="hero-actions"><a class="button primary" href="https://play.google.com/store/apps/details?id=com.djh.openkeys" target="_blank" rel="noopener noreferrer"><span class="play-mark" aria-hidden="true">▶</span> Get it on Google Play <span>↗</span></a><a class="button ghost" href="manual.html">Setup guides</a><a class="button ghost" href="#ios">iPhone &amp; iPad preview</a></div>
+        <div class="hero-actions"><a class="button primary" href="https://play.google.com/store/apps/details?id=com.djh.openkeys" target="_blank" rel="noopener noreferrer"><span class="play-mark" aria-hidden="true">▶</span> Get it on Google Play <span>↗</span></a><a class="app-store-badge" href="https://apps.apple.com/us/app/openkeys-pro/id6833741815" target="_blank" rel="noopener noreferrer"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us?releaseDate=1764892800" alt="Download on the App Store" width="162" height="54" loading="lazy" decoding="async"></a><a class="button ghost" href="manual.html">Setup guides</a></div>
         <div class="hero-proof" aria-label="Highlights"><span><b>8 full tracks</b> + 4 experimental Lite Tracks</span><span><b>USB + Bluetooth</b> MIDI</span><span><b>Phone + tablet</b> ready</span></div>
       </div>
       <div class="hero-visual reveal" data-delay="1" data-tilt>
@@ -85,10 +92,10 @@
     <section class="showcase section" id="ios" aria-labelledby="ios-title">
       <div class="showcase-grid ios-preview-grid">
         <div class="showcase-copy reveal">
-          <span class="eyebrow">iOS preview</span>
+          <span class="eyebrow">Now on the App Store</span>
           <h2 id="ios-title">OpenKeys for iPhone and iPad</h2>
           <p>Take your setlist to rehearsal on iPhone or use the wider mixer on iPad to balance your sounds on stage. Use the SF2 Library to import and organize your SoundFonts.</p>
-          <a class="button ghost" href="privacy.html">iOS privacy policy</a>
+          <div class="ios-actions"><a class="app-store-badge" href="https://apps.apple.com/us/app/openkeys-pro/id6833741815" target="_blank" rel="noopener noreferrer"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us?releaseDate=1764892800" alt="Download on the App Store" width="162" height="54" loading="lazy" decoding="async"></a><a class="button ghost" href="privacy.html">iOS privacy policy</a></div>
         </div>
         <div class="device-wrap reveal" data-delay="1">
           <div class="device-stage" data-tilt data-theme-stage>
@@ -208,14 +215,14 @@
     </section>
     <section class="pricing section" id="pricing">
       <div class="pricing-copy reveal"><h2>One-time Pro.<br><em>Room to grow.</em></h2><p>Unlock OpenKeys Pro with a single purchase—permanent access, with no recurring subscription.</p><p class="collection-price-link"><a href="#signature-collections">Explore additional sound collections →</a></p></div>
-      <div class="price-card reveal" data-delay="1"><span class="price-label">OPENKEYS PRO</span><div class="price price-current"><strong>Pay once</strong><span>OpenKeys Pro</span></div><p>Google Play or the App Store shows the current local price and applicable taxes before purchase. Darchrow and Zero sound collections are separate purchases and require Pro.</p><ul><li>Permanent OpenKeys Pro access</li><li>OpenDrums, OpenNotes, and MIDI/MP3 Player</li><li>Arpeggiator, sequencer, OpenSky, and advanced pad tools</li><li>Unlimited SF2 import and portable Sound Packs</li><li>No monthly subscription</li></ul><a class="button primary store-button" href="https://play.google.com/store/apps/details?id=com.djh.openkeys" target="_blank" rel="noopener noreferrer"><span class="play-mark" aria-hidden="true">▶</span><span><small>GET IT ON</small>Google Play</span><b>↗</b></a></div>
+      <div class="price-card reveal" data-delay="1"><span class="price-label">OPENKEYS PRO</span><div class="price price-current"><strong>Pay once</strong><span>OpenKeys Pro</span></div><p>Google Play or the App Store shows the current local price and applicable taxes before purchase. Darchrow and Zero sound collections are separate purchases and require Pro.</p><ul><li>Permanent OpenKeys Pro access</li><li>OpenDrums, OpenNotes, and MIDI/MP3 Player</li><li>Arpeggiator, sequencer, OpenSky, and advanced pad tools</li><li>Unlimited SF2 import and portable Sound Packs</li><li>No monthly subscription</li></ul><a class="button primary store-button" href="https://play.google.com/store/apps/details?id=com.djh.openkeys" target="_blank" rel="noopener noreferrer"><span class="play-mark" aria-hidden="true">▶</span><span><small>GET IT ON</small>Google Play</span><b>↗</b></a><a class="app-store-badge price-badge" href="https://apps.apple.com/us/app/openkeys-pro/id6833741815" target="_blank" rel="noopener noreferrer"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us?releaseDate=1764892800" alt="Download on the App Store" width="162" height="54" loading="lazy" decoding="async"></a></div>
     </section>
-    <section class="final-cta section"><img src="assets/openkeys-logo.png" alt="" class="cta-logo"><span class="eyebrow">READY WHEN YOU ARE</span><h2>Build the show.<br><em>Play with confidence.</em></h2><p>Download OpenKeys for Android, or explore the iPhone and iPad edition.</p><a class="button primary" href="https://play.google.com/store/apps/details?id=com.djh.openkeys" target="_blank" rel="noopener noreferrer">Get OpenKeys on Google Play <span>↗</span></a> <a class="button ghost" href="#ios">Explore the iOS preview</a></section>
+    <section class="final-cta section"><img src="assets/openkeys-logo.png" alt="" class="cta-logo"><span class="eyebrow">READY WHEN YOU ARE</span><h2>Build the show.<br><em>Play with confidence.</em></h2><p>Download OpenKeys on Google Play for Android, or on the App Store for iPhone and iPad.</p><a class="button primary" href="https://play.google.com/store/apps/details?id=com.djh.openkeys" target="_blank" rel="noopener noreferrer">Get OpenKeys on Google Play <span>↗</span></a> <span class="cta-stores"><a class="app-store-badge" href="https://apps.apple.com/us/app/openkeys-pro/id6833741815" target="_blank" rel="noopener noreferrer"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/en-us?releaseDate=1764892800" alt="Download on the App Store" width="162" height="54" loading="lazy" decoding="async"></a></span></section>
   </main>
   <footer class="site-footer">
     <div class="footer-main">
       <div class="footer-brand"><a class="wordmark" href="#top"><img src="assets/openkeys-logo.png" alt=""><span>OPENKEYS</span></a><p>A focused performance workspace for keyboard players on Android, iPhone, and iPad.</p></div>
-      <nav class="footer-links" aria-label="Product links"><strong>Explore</strong><a href="#ios">iPhone &amp; iPad</a><a href="#workflow">Workflow</a><a href="features.html">Features</a><a href="#sounds">Sounds</a><a href="#signature-collections">Collections</a><a href="#openpresent">OpenPresent</a><a href="#reliability">Reliability</a><a href="#pricing">Pricing</a><a href="manual.html">Manual</a><a href="guide.html?layout=phone#troubleshooting">Troubleshooting</a></nav>
+      <nav class="footer-links" aria-label="Product links"><strong>Explore</strong><a href="#ios">iPhone &amp; iPad</a><a href="#workflow">Workflow</a><a href="features.html">Features</a><a href="#sounds">Sounds</a><a href="#signature-collections">Collections</a><a href="#openpresent">OpenPresent</a><a href="#reliability">Reliability</a><a href="#pricing">Pricing</a><a href="https://apps.apple.com/us/app/openkeys-pro/id6833741815" target="_blank" rel="noopener noreferrer">App Store</a><a href="https://play.google.com/store/apps/details?id=com.djh.openkeys" target="_blank" rel="noopener noreferrer">Google Play</a><a href="manual.html">Manual</a><a href="guide.html?layout=phone#troubleshooting">Troubleshooting</a></nav>
       <nav class="footer-social" aria-label="Official social channels"><strong>Follow OpenKeys</strong><a href="https://www.facebook.com/profile.php?id=61592173978614" target="_blank" rel="noopener noreferrer"><span>Facebook</span><b>↗</b></a><a href="https://www.tiktok.com/@knivez0926" target="_blank" rel="noopener noreferrer"><span>TikTok</span><b>↗</b></a><a href="https://www.youtube.com/@OpenLabs-1" target="_blank" rel="noopener noreferrer"><span>YouTube</span><b>↗</b></a></nav>
     </div>
     <div class="footer-bottom"><span>© 2026 OpenKeys</span><a href="#top">Back to top ↑</a></div>

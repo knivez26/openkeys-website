@@ -259,3 +259,89 @@ if (artworkLinks.length && typeof HTMLDialogElement !== 'undefined') {
   }));
   dialog.addEventListener('close', () => opener.focus());
 }
+
+if (document.body.classList.contains('guide-page')) {
+  document.body.classList.add('enhanced');
+  const params = new URLSearchParams(location.search);
+  const version = params.get('version');
+  if (version) document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = `OpenKeys v${version}`; });
+  if (params.get('layout') === 'tablet') {
+    document.body.classList.add('tablet-mode');
+    document.querySelectorAll('img[data-tablet-src]').forEach(img => {
+      img.src = img.dataset.tabletSrc;
+      img.width = Number(img.dataset.tabletWidth);
+      img.height = Number(img.dataset.tabletHeight);
+      img.alt = img.alt.replace('phone', 'tablet');
+    });
+  }
+  const sidebar = document.querySelector('.sidebar');
+  const toggle = document.querySelector('.menu-btn');
+  const search = sidebar.querySelector('.search');
+  const links = [...sidebar.querySelectorAll('.toc a')];
+  const chapters = links.map(link => document.querySelector(link.hash));
+  const narrowGuide = matchMedia('(max-width: 810px)');
+  toggle.hidden = false;
+
+  function showChapters(open) {
+    sidebar.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) search.focus();
+  }
+  toggle.addEventListener('click', () => showChapters(!sidebar.classList.contains('open')));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && narrowGuide.matches && sidebar.classList.contains('open')) {
+      showChapters(false);
+      toggle.focus();
+    }
+  });
+  search.addEventListener('input', () => {
+    const query = search.value.trim().toLowerCase();
+    links.forEach(link => { link.hidden = !link.textContent.toLowerCase().includes(query); });
+  });
+  links.forEach((link, index) => link.addEventListener('click', () => {
+    if (!narrowGuide.matches) return;
+    showChapters(false);
+    chapters[index].tabIndex = -1;
+    chapters[index].focus({ preventScroll: true });
+  }));
+  function markChapter() {
+    let index = 0;
+    chapters.forEach((section, next) => { if (section.getBoundingClientRect().top < 160) index = next; });
+    links.forEach((link, next) => {
+      if (next === index) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  addEventListener('scroll', markChapter, { passive: true });
+  markChapter();
+  document.querySelector('[data-text]').addEventListener('click', () => {
+    const size = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    document.documentElement.style.fontSize = (size >= 20 ? 16 : size + 1) + 'px';
+  });
+  const courseSteps=[...document.querySelectorAll('[data-course-step]')];
+  const courseStatus=document.querySelector('[data-course-status]');
+  const courseMeter=document.querySelector('[data-course-meter]');
+  const courseProgress=courseMeter?.parentElement;
+  const courseFinish=document.querySelector('[data-course-finish]');
+  const courseKey='openkeys-first-performance-v1';
+  const readCourse=()=>{try{return JSON.parse(localStorage.getItem(courseKey)||'[]')}catch{return[]}};
+  const saveCourse=()=>{try{localStorage.setItem(courseKey,JSON.stringify(courseSteps.map(step=>step.checked)))}catch{}};
+  const renderCourse=()=>{
+    const complete=courseSteps.filter(step=>step.checked).length;
+    const total=courseSteps.length;
+    if(courseStatus)courseStatus.textContent=complete===total?'Course complete':`${complete} of ${total} complete`;
+    if(courseMeter)courseMeter.style.width=`${total?100*complete/total:0}%`;
+    courseProgress?.setAttribute('aria-valuenow',String(complete));
+    if(courseFinish)courseFinish.hidden=complete!==total;
+  };
+  const savedCourse=readCourse();
+  courseSteps.forEach((step,index)=>{
+    step.checked=Boolean(savedCourse[index]);
+    step.addEventListener('change',()=>{saveCourse();renderCourse()});
+  });
+  document.querySelector('.course-reset')?.addEventListener('click',()=>{
+    courseSteps.forEach(step=>{step.checked=false});
+    saveCourse();renderCourse();
+  });
+  renderCourse();
+}

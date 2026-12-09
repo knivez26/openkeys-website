@@ -196,7 +196,7 @@ sup a { padding-inline: .1em; }
 .feature-detail .feature-grid, .feature-detail .capability-grid { display: grid; gap: 16px; }
 .feature-card { background: var(--surface); border-radius: var(--tile-radius); padding: 22px; }
 .feature-card img { border-radius: var(--media-radius); }
-.stage-points, .manual-actions, .openpresent-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.stage-points, .manual-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .sound-library-heading, .signature-intro { max-width: var(--text-width); margin-inline: auto; }
 .sound-collection, .collection-extras article { background: var(--surface); border-radius: var(--tile-radius); padding: 24px; }
 .sound-list { padding-left: 1.7em; }

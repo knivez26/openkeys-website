@@ -5,6 +5,22 @@ const menuButton = document.querySelector('[data-menu]');
 const storeSheet = document.querySelector('.store-sheet');
 const menuSheet = document.querySelector('.menu-sheet');
 
+for (const sheet of [storeSheet, menuSheet]) {
+  sheet?.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const controls = [...sheet.querySelectorAll('button:not([disabled]), a[href]')];
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+}
+
 if (storeLink && storeSheet && typeof storeSheet.showModal === 'function') {
   storeLink.setAttribute('aria-haspopup', 'dialog');
   storeLink.addEventListener('click', event => {
@@ -191,7 +207,7 @@ document.addEventListener('visibilitychange', () => {
     update();
 
     const catalog = chapter.querySelector('[data-catalog]');
-    const form = chapter.querySelector('.catalog-search');
+    const searchPanel = chapter.querySelector('.catalog-search');
     const search = chapter.querySelector('[data-catalog-search]');
     const entries = [...chapter.querySelectorAll('[data-catalog-entry]')];
     const count = chapter.querySelector('[data-catalog-count]');
@@ -213,7 +229,6 @@ document.addEventListener('visibilitychange', () => {
       catalog.open = false;
       catalog.querySelector('summary').focus();
     }
-    form.addEventListener('submit', event => event.preventDefault());
     search.addEventListener('input', filter);
     chapter.querySelector('[data-catalog-reset]').addEventListener('click', () => { search.value = ''; filter(); search.focus(); });
     close.addEventListener('click', closeCatalog);
@@ -221,7 +236,7 @@ document.addEventListener('visibilitychange', () => {
       if (event.key === 'Escape' && catalog.open) { event.preventDefault(); closeCatalog(); }
     });
     close.hidden = false;
-    form.hidden = false;
+    searchPanel.hidden = false;
   });
 
   function stopAll() {
@@ -253,7 +268,10 @@ if (artworkLinks.length && typeof HTMLDialogElement !== 'undefined') {
     if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
     opener = link;
-    image.alt = link.querySelector('img').alt;
+    const thumbnail = link.querySelector('img');
+    image.alt = thumbnail.alt;
+    image.width = thumbnail.width;
+    image.height = thumbnail.height;
     image.src = link.href;
     dialog.showModal();
   }));
@@ -268,6 +286,8 @@ if (document.body.classList.contains('guide-page')) {
   if (params.get('layout') === 'tablet') {
     document.body.classList.add('tablet-mode');
     document.querySelectorAll('img[data-tablet-src]').forEach(img => {
+      img.removeAttribute('srcset');
+      img.removeAttribute('sizes');
       img.src = img.dataset.tabletSrc;
       img.width = Number(img.dataset.tabletWidth);
       img.height = Number(img.dataset.tabletHeight);
@@ -280,14 +300,17 @@ if (document.body.classList.contains('guide-page')) {
   const links = [...sidebar.querySelectorAll('.toc a')];
   const chapters = links.map(link => document.querySelector(link.hash));
   const narrowGuide = matchMedia('(max-width: 810px)');
-  toggle.hidden = false;
+  toggle.setAttribute('aria-expanded', 'false');
 
   function showChapters(open) {
     sidebar.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', String(open));
     if (open) search.focus();
   }
-  toggle.addEventListener('click', () => showChapters(!sidebar.classList.contains('open')));
+  toggle.addEventListener('click', event => {
+    event.preventDefault();
+    showChapters(!sidebar.classList.contains('open'));
+  });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && narrowGuide.matches && sidebar.classList.contains('open')) {
       showChapters(false);
@@ -321,17 +344,22 @@ if (document.body.classList.contains('guide-page')) {
   const courseSteps=[...document.querySelectorAll('[data-course-step]')];
   const courseStatus=document.querySelector('[data-course-status]');
   const courseMeter=document.querySelector('[data-course-meter]');
-  const courseProgress=courseMeter?.parentElement;
   const courseFinish=document.querySelector('[data-course-finish]');
   const courseKey='openkeys-first-performance-v1';
-  const readCourse=()=>{try{return JSON.parse(localStorage.getItem(courseKey)||'[]')}catch{return[]}};
+  function readCourse() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(courseKey) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  }
   const saveCourse=()=>{try{localStorage.setItem(courseKey,JSON.stringify(courseSteps.map(step=>step.checked)))}catch{}};
   const renderCourse=()=>{
     const complete=courseSteps.filter(step=>step.checked).length;
     const total=courseSteps.length;
     if(courseStatus)courseStatus.textContent=complete===total?'Course complete':`${complete} of ${total} complete`;
-    if(courseMeter)courseMeter.style.width=`${total?100*complete/total:0}%`;
-    courseProgress?.setAttribute('aria-valuenow',String(complete));
+    if (courseMeter) { courseMeter.max = total; courseMeter.value = complete; }
     if(courseFinish)courseFinish.hidden=complete!==total;
   };
   const savedCourse=readCourse();

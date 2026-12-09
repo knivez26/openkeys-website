@@ -59,7 +59,7 @@ button, .button, .btn {
 .nav-actions { gap: 8px; }
 .desktop-nav a, .fallback-nav a, .footer-columns a { color: var(--text-2); text-decoration: none; }
 .desktop-nav a:hover, .fallback-nav a:hover, .footer-columns a:hover { color: var(--gold); }
-.fallback-nav { justify-content: center; flex-wrap: wrap; padding: 10px 16px; }
+.fallback-nav { display: none; justify-content: center; flex-wrap: wrap; padding: 10px 16px; }
 dialog { color: var(--text); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--media-radius); padding: 24px; max-width: calc(100vw - 32px); }
 dialog::backdrop { background: rgba(0,0,0,.7); }
 dialog form { display: flex; justify-content: flex-end; margin-bottom: 16px; }
@@ -99,6 +99,7 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 767px) {
   :root { --section-space: 72px; }
   .desktop-nav { display: none; }
+  .fallback-nav { display: flex; }
   .menu-toggle:not([hidden]) { display: inline-block; }
   .footer-columns { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .device-grid { grid-template-columns: 1fr; }
@@ -276,9 +277,10 @@ sup a { padding-inline: .1em; }
 .guide-page .tablet-only { display: none; }
 .guide-page.tablet-mode .tablet-only { display: block; }
 @media (max-width: 810px) {
-  .guide-page .layout { display: block; max-width: 70ch; }
-  .guide-page .sidebar { position: static; max-height: none; }
-  .guide-page.enhanced .menu-btn { display: inline-block; }
+  .guide-page .layout { display: flex; flex-direction: column; max-width: 70ch; }
+  .guide-page .sidebar { position: static; max-height: none; order: 1; }
+  .guide-page .sidebar.open { order: -1; }
+  .guide-page .menu-btn { display: inline-block; padding: .55em 1em; border: 1px solid var(--hairline); border-radius: var(--pill-radius); text-decoration: none; }
   .guide-page.enhanced .sidebar:not(.open) { display: none; }
 }
 @media (max-width: 540px) {
@@ -287,4 +289,13 @@ sup a { padding-inline: .1em; }
 @media print {
   .site-header, .site-footer, .guide-page .sidebar, .guide-page .topbar { display: none; }
   .guide-page .layout { display: block; }
+}
+.guide-page progress { accent-color: var(--gold); }
+.artwork-dialog img:not([src]) { display: none; }
+.artwork-dialog img { width: auto; height: auto; }
+.feature-detail-grid + .feature-detail-grid { margin-top: 16px; }
+.sound-title { font-size: 28px; }
+.tour-card > img { width: 100%; border-radius: var(--media-radius); }
+@media (max-width: 540px) {
+  .guide-page .guide-quick-link { display: none; }
 }

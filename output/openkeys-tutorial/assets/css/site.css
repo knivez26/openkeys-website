@@ -175,3 +175,62 @@ sup a { padding-inline: .1em; }
   .chapter-headline.entering { animation: chapter-enter 700ms cubic-bezier(.22,1,.36,1) both; }
   @keyframes chapter-enter { from { opacity: .72; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 }
+
+.simple-feature-grid, .sound-collections, .brief-feature-links {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px;
+  max-width: var(--media-width); margin: 24px auto 0; text-align: left;
+}
+.ad-jump, .snapshot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 24px; }
+.artwork { display: block; }
+.artwork:focus-visible { outline-offset: -5px; }
+.artwork img { width: 100%; }
+.brief-feature-links a { display: block; border-top: 1px solid var(--hairline); padding: 12px 0; }
+.brief-feature-links strong { display: block; }
+.brief-feature-links p { color: var(--text-2); }
+.feature-detail > div, .feature-detail > figure, #mixer-details > div, #mixer-details figure {
+  max-width: var(--text-width); margin-inline: auto;
+}
+.feature-detail p, #mixer-details p, .sound-library-heading p { max-width: 68ch; margin-inline: auto; color: var(--text-2); }
+.feature-detail ul, #mixer-details ul { text-align: left; max-width: 62ch; margin: 24px auto; }
+.feature-detail .feature-grid, .feature-detail .capability-grid { display: grid; gap: 16px; }
+.feature-card { background: var(--surface); border-radius: var(--tile-radius); padding: 22px; }
+.feature-card img { border-radius: var(--media-radius); }
+.stage-points, .manual-actions, .openpresent-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.sound-library-heading, .signature-intro { max-width: var(--text-width); margin-inline: auto; }
+.sound-collection, .collection-extras article { background: var(--surface); border-radius: var(--tile-radius); padding: 24px; }
+.sound-list { padding-left: 1.7em; }
+.sound-list li { padding: 6px 0; }
+.sound-collection header b { font-size: 14px; color: var(--text-2); }
+.collection-extras { max-width: var(--text-width); margin: 24px auto; }
+.signature-chapters { display: grid; gap: 42px; max-width: var(--text-width); margin: 32px auto 0; text-align: left; }
+.signature-chapters > article { background: var(--surface); border-radius: var(--tile-radius); overflow: clip; }
+.signature-chapters > article > img, .signature-chapters picture img { width: 100%; }
+.collection-body, .signature-chapters details { padding: 20px; }
+.collection-copy { margin-bottom: 16px; }
+.signature-chapters details { border-top: 1px solid var(--hairline); }
+.signature-chapters summary { cursor: pointer; color: var(--gold); }
+.signature-chapters details > div { margin-top: 16px; }
+.signature-chapters audio { max-width: 100%; }
+.preview-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.preview-controls input { min-width: 0; flex: 1 1 100px; }
+.preview-controls p { flex-basis: 100%; }
+.catalog-search { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.catalog-search input, .search { color: var(--text); background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 8px; padding: 8px; min-width: 0; }
+.catalog-list, .catalog-grid { padding-left: 1.7em; columns: 2; }
+.catalog-list li, .catalog-grid li { break-inside: avoid; }
+@media (max-width: 940px) { .simple-feature-grid, .brief-feature-links { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 680px) {
+  .simple-feature-grid, .brief-feature-links, .sound-collections { grid-template-columns: 1fr; }
+  .catalog-list, .catalog-grid { columns: 1; }
+}
+.artwork-dialog img { display: block; max-height: 76vh; object-fit: contain; }
+.collection-switcher { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.collection-detail-row, .glass-screenshots { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.collection-sounds { columns: 2; }
+.preview-timeline { display: flex; min-width: 0; flex: 1 1 230px; gap: 10px; align-items: center; }
+.catalog-panel [data-catalog-entry] { display: grid; grid-template-columns: 3ch 1fr; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--hairline); }
+.catalog-number { color: var(--text-2); font-variant-numeric: tabular-nums; }
+@media (max-width: 610px) {
+  .collection-detail-row, .glass-screenshots { grid-template-columns: 1fr; }
+  .collection-sounds { columns: 1; }
+}

@@ -1,0 +1,545 @@
+/* ============================================================================
+   Layered scroll hero — prototype only (openkeys.pro)
+   ----------------------------------------------------------------------------
+   Scoped to #hero. site.css is untouched; every rule below starts with
+   #hero.hero-layered or a .layer-* class that only exists inside this hero.
+
+   Layers, back to front, each a separate element:
+     .layer-bg    empty stage photo (bg-stage) over a CSS stage fallback
+     .layer-head  real <h1> + lead paragraph
+     .layer-mid   keyboard photo (mid-keyboard), keys on the lit floor line
+     .layer-pad   the real iPad screenshot in a CSS iPad frame, on the rest
+     .layer-fg    stage edges photo (fg-stage-edges) over CSS corner flares
+     .layer-end   the existing store badges + one short line
+
+   The photos are real image assets; the CSS-drawn stage, floor, bokeh and
+   flares stay underneath them and are what you see while the photos decode
+   (or if they never load), so nothing shifts and nothing goes blank.
+
+   Baseline (no JS, or prefers-reduced-motion: reduce) is a composed still
+   frame: headline, iPad on the keyboard, keyboard on the floor, badges.
+   html.js-motion (set by hero-layers.js before first paint) switches to the
+   scroll start state; the script then drives the custom properties below.
+
+   Only transform and opacity animate. Colour tokens come from site.css :root.
+   The keyboard, keyboard->floor and iPad->keyboard geometry is derived from
+   the photo's own key row (measured on mid-keyboard.png: white keys run from
+   y 165 to y 330 of 1024, the image is 1536x1024), so the keys land on the
+   floor line at every stage height without hand-tuned magic numbers.
+   ========================================================================== */
+
+#hero.hero-layered {
+  /* Composed still frame (also the state at the end of the scroll). */
+  --bg-scale: 1;
+  --bg-y: 0px;
+  --head-y: -34svh;
+  --head-scale: 1;
+  --head-op: 1;
+  --kbd-y: 0px;
+  --kbd-op: 1;
+  --pad-y: 0px;
+  --pad-scale: 1;
+  --pad-op: 1;
+  --fg-x: 0px;
+  --fg-y: 0px;
+  --fg-op: .55;
+  --end-y: 0px;
+  --end-op: 1;
+
+  /* The still frame carries everything at once, so it uses smaller type. */
+  --head-font: clamp(26px, 3.35vw, 46px);
+  --head-lead: clamp(15px, 1.1vw, 17px);
+
+  /* ── scene geometry ────────────────────────────────────────────────────── */
+  /* Where the stage floor meets the back wall in bg-stage.png (1672x941):
+     the lit floor band starts at 82% of the image height. */
+  --floor: 82svh;
+  /* The keyboard photo is 1536x1024 = 3:2. */
+  --kbd-w: min(74vw, 1280px);
+  --kbd-h: calc(var(--kbd-w) * .66667);
+  /* White keys in that photo: back edge y 165, front edge y 330 of 1024. */
+  --kbd-keys-back: .16113;
+  --kbd-keys-front: .32227;
+  /* How far the keyboard image hangs below the stage so its key front edge
+     lands exactly on --floor. */
+  --kbd-drop: calc(var(--floor) - 100svh + var(--kbd-h) * (1 - var(--kbd-keys-front)));
+  /* Hairline of air between the iPad's bottom edge and the keys' back edge,
+     so the keys stay visible under the tablet. */
+  --kbd-gap: 9px;
+
+  position: relative;
+  height: 260vh;
+  padding: 0;
+  border-top: 0;
+  text-align: center;
+}
+
+/* With the script running the stage is a full-viewport scene, so it starts
+   under the sticky header, exactly as it sits once the stage pins; otherwise
+   the still frame (reduced motion) loses its last line below the fold.
+   --hero-hdr is the measured header height (48px fallback). Without JS the
+   header can be taller (the no-script nav), so the page keeps its normal flow
+   and the stage pins on the first scroll instead. */
+html.js-polish #hero.hero-layered {
+  margin-top: calc(var(--hero-hdr, 48px) * -1);
+}
+
+/* Scroll start state. Only applied when the script has run and motion is on. */
+html.js-motion #hero.hero-layered {
+  --bg-scale: 1.1;
+  --bg-y: 0px;
+  --head-y: 0svh;
+  --head-scale: 1;
+  --head-op: 1;
+  --kbd-y: 12svh;
+  --kbd-op: 0;
+  --pad-y: 74svh;
+  --pad-scale: .94;
+  --pad-op: 0;
+  --fg-x: 0px;
+  --fg-y: 0px;
+  --fg-op: 1;
+  --end-y: 18px;
+  --end-op: 0;
+
+  --head-font: clamp(38px, 7.2vw, 88px);
+  --head-lead: clamp(17px, 1.32vw, 21px);
+}
+
+@media (max-width: 767px) {
+  #hero.hero-layered {
+    height: 180vh;
+    --floor: 74svh;
+    --kbd-w: 128vw;
+    --kbd-gap: 6px;
+  }
+}
+
+/* Reduced motion, at any moment (including a live OS switch): force the still
+   frame and keep the end-card links reachable. */
+@media (prefers-reduced-motion: reduce) {
+  #hero.hero-layered {
+    --bg-scale: 1 !important;
+    --bg-y: 0px !important;
+    --head-y: -34svh !important;
+    --head-scale: 1 !important;
+    --head-op: 1 !important;
+    --kbd-y: 0px !important;
+    --kbd-op: 1 !important;
+    --pad-y: 0px !important;
+    --pad-scale: 1 !important;
+    --pad-op: 1 !important;
+    --fg-x: 0px !important;
+    --fg-y: 0px !important;
+    --fg-op: .55 !important;
+    --end-y: 0px !important;
+    --end-op: 1 !important;
+    --head-font: clamp(26px, 3.35vw, 46px) !important;
+    --head-lead: clamp(15px, 1.1vw, 17px) !important;
+  }
+  html.js-motion #hero.hero-layered .layer-end { visibility: visible !important; }
+}
+
+/* ── Stage ───────────────────────────────────────────────────────────────── */
+
+#hero.hero-layered .hero-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+  text-align: center;
+}
+
+#hero.hero-layered .layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* Photos fade in once decoded (hero-layers.js marks them .is-ready). With JS
+   off the class never arrives, so the photo is simply visible from the start. */
+#hero.hero-layered .layer-photo {
+  display: block;
+  max-width: none; /* site.css clamps every img to its box; the layers must not */
+  border: 0;
+  pointer-events: none;
+}
+html.js-polish #hero.hero-layered .layer-photo {
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+html.js-polish #hero.hero-layered .layer-photo.is-ready { opacity: 1; }
+
+/* ── bg: the empty stage (slowest) ───────────────────────────────────────── */
+
+#hero.hero-layered .layer-bg {
+  z-index: 0;
+  background: #000;
+  /* Bottom origin: the floor line stays put while the lights settle, so the
+     keyboard keeps its feet on it at every point of the scroll. */
+  transform: translate3d(0, var(--bg-y), 0) scale(var(--bg-scale));
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+#hero.hero-layered .layer-bg > span {
+  position: absolute;
+  display: block;
+}
+
+#hero.hero-layered .layer-bg .photo-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+/* CSS fallback stage, under the photo. */
+#hero.hero-layered .bg-haze {
+  inset: -18%;
+  background:
+    radial-gradient(58% 44% at 50% 4%, rgba(217, 161, 38, .22) 0%, rgba(217, 161, 38, .10) 42%, transparent 74%),
+    radial-gradient(38% 34% at 10% 20%, rgba(217, 161, 38, .10) 0%, transparent 72%),
+    radial-gradient(40% 32% at 90% 12%, rgba(217, 161, 38, .09) 0%, transparent 72%),
+    radial-gradient(64% 40% at 50% 98%, rgba(217, 161, 38, .09) 0%, transparent 70%),
+    #000;
+}
+
+/* Out-of-focus gold stage lights: soft discs, px-sized so they stay round. */
+#hero.hero-layered .bg-lights {
+  left: -4%;
+  right: -4%;
+  top: -4%;
+  height: 46%;
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(circle 44px at 7% 34%, rgba(217, 161, 38, .50) 0%, rgba(217, 161, 38, .18) 58%, transparent 100%),
+    radial-gradient(circle 28px at 15% 64%, rgba(217, 161, 38, .34) 0%, rgba(217, 161, 38, .10) 58%, transparent 100%),
+    radial-gradient(circle 58px at 25% 22%, rgba(217, 161, 38, .30) 0%, rgba(217, 161, 38, .10) 58%, transparent 100%),
+    radial-gradient(circle 20px at 33% 78%, rgba(217, 161, 38, .32) 0%, transparent 100%),
+    radial-gradient(circle 72px at 41% 10%, rgba(217, 161, 38, .24) 0%, rgba(217, 161, 38, .07) 58%, transparent 100%),
+    radial-gradient(circle 34px at 50% 48%, rgba(217, 161, 38, .22) 0%, transparent 100%),
+    radial-gradient(circle 52px at 60% 16%, rgba(217, 161, 38, .28) 0%, transparent 100%),
+    radial-gradient(circle 24px at 68% 70%, rgba(217, 161, 38, .28) 0%, transparent 100%),
+    radial-gradient(circle 62px at 78% 28%, rgba(217, 161, 38, .24) 0%, transparent 100%),
+    radial-gradient(circle 32px at 87% 60%, rgba(217, 161, 38, .26) 0%, transparent 100%),
+    radial-gradient(circle 42px at 95% 18%, rgba(217, 161, 38, .20) 0%, transparent 100%);
+}
+
+#hero.hero-layered .bg-lights-far {
+  top: 10%;
+  height: 54%;
+  opacity: .5;
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(circle 14px at 12% 18%, rgba(217, 161, 38, .30) 0%, transparent 100%),
+    radial-gradient(circle 10px at 21% 42%, rgba(217, 161, 38, .26) 0%, transparent 100%),
+    radial-gradient(circle 16px at 30% 8%, rgba(217, 161, 38, .22) 0%, transparent 100%),
+    radial-gradient(circle 12px at 39% 34%, rgba(217, 161, 38, .24) 0%, transparent 100%),
+    radial-gradient(circle 18px at 47% 14%, rgba(217, 161, 38, .20) 0%, transparent 100%),
+    radial-gradient(circle 10px at 56% 40%, rgba(217, 161, 38, .24) 0%, transparent 100%),
+    radial-gradient(circle 15px at 65% 10%, rgba(217, 161, 38, .22) 0%, transparent 100%),
+    radial-gradient(circle 11px at 73% 36%, rgba(217, 161, 38, .24) 0%, transparent 100%),
+    radial-gradient(circle 17px at 83% 16%, rgba(217, 161, 38, .20) 0%, transparent 100%),
+    radial-gradient(circle 9px at 91% 44%, rgba(217, 161, 38, .22) 0%, transparent 100%);
+}
+
+#hero.hero-layered .bg-vignette {
+  inset: 0;
+  background: radial-gradient(118% 86% at 50% 42%, transparent 34%, rgba(0, 0, 0, .52) 100%);
+}
+
+/* Faint pool of gold light on the stage floor, so the devices sit in the scene
+   instead of floating on flat black. Pure CSS, part of the bg fallback. */
+#hero.hero-layered .bg-floor {
+  left: 6%;
+  right: 6%;
+  top: 56%;
+  height: 36%;
+  background: radial-gradient(52% 42% at 50% 46%,
+    rgba(217, 161, 38, .13) 0%,
+    rgba(217, 161, 38, .05) 46%,
+    transparent 74%);
+}
+
+/* ── headline ────────────────────────────────────────────────────────────── */
+
+#hero.hero-layered .layer-head {
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  padding: 0 clamp(20px, 5vw, 64px);
+  transform: translate3d(0, var(--head-y), 0) scale(var(--head-scale));
+  transform-origin: 50% 50%;
+  opacity: var(--head-op);
+  will-change: transform, opacity;
+}
+
+#hero.hero-layered .layer-head .chapter-headline {
+  margin: 0;
+  max-width: 1040px;
+}
+
+/* The headline sits over the photo now: a soft top scrim keeps AA contrast
+   without drawing a visible band. */
+#hero.hero-layered .layer-head::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 42%;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .58) 0%, rgba(0, 0, 0, .32) 46%, transparent 100%);
+  pointer-events: none;
+}
+
+#hero.hero-layered h1 {
+  font-size: var(--head-font);
+  letter-spacing: -.025em;
+  margin-bottom: .32em;
+}
+
+#hero.hero-layered .lead {
+  font-size: var(--head-lead);
+  max-width: 62ch;
+  margin: 0 auto;
+}
+
+/* ── mid: the keyboard, keys on the floor line ───────────────────────────── */
+
+#hero.hero-layered .layer-mid {
+  z-index: 1;
+  opacity: var(--kbd-op);
+  will-change: opacity;
+}
+
+#hero.hero-layered .layer-mid .photo-kbd {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--kbd-drop) * -1);
+  width: var(--kbd-w);
+  height: auto;
+  transform: translate3d(-50%, var(--kbd-y), 0);
+  will-change: transform;
+}
+
+/* ── iPad on the music rest (centre of the scene) ────────────────────────── */
+
+#hero.hero-layered .layer-pad {
+  z-index: 3;
+  transform: translate3d(0, var(--pad-y), 0);
+  opacity: var(--pad-op);
+  will-change: transform, opacity;
+}
+
+#hero.hero-layered .ipad-frame {
+  position: absolute;
+  left: 50%;
+  /* Bottom edge a hair above the keyboard's back key edge. */
+  bottom: calc(var(--kbd-h) * (1 - var(--kbd-keys-back)) - var(--kbd-drop) + var(--kbd-gap));
+  width: min(52vw, 760px, 64svh);
+  margin: 0;
+  padding: clamp(5px, .85vw, 12px);
+  border-radius: clamp(14px, 1.7vw, 24px);
+  background: linear-gradient(175deg, #1b1b1e 0%, #0b0b0d 55%, #050506 100%);
+  border: 1px solid rgba(255, 255, 255, .10);
+  transform: translateX(-50%) scale(var(--pad-scale));
+  transform-origin: 50% 100%;
+  box-shadow:
+    0 40px 90px -34px rgba(0, 0, 0, .95),
+    0 22px 90px -34px rgba(217, 161, 38, .55),
+    0 0 0 1px rgba(0, 0, 0, .85);
+  will-change: transform;
+}
+
+/* Thin hairline just inside the bezel. */
+#hero.hero-layered .ipad-frame::after {
+  content: "";
+  position: absolute;
+  inset: clamp(3px, .5vw, 7px);
+  border-radius: clamp(10px, 1.25vw, 18px);
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09);
+}
+
+#hero.hero-layered .ipad-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(9px, 1.15vw, 17px);
+  background: #000;
+}
+
+/* ── fg: stage edges, split down the middle (fastest) ────────────────────── */
+
+#hero.hero-layered .layer-fg {
+  z-index: 4;
+  pointer-events: none;
+  opacity: var(--fg-op);
+  will-change: opacity;
+}
+
+/* One photo, two clipped halves: each half can slide outward on its own, so
+   the monitor and the mic stand leave the frame independently. */
+#hero.hero-layered .fg-side {
+  position: absolute;
+  inset: 0;
+  display: block;
+  will-change: transform;
+}
+
+#hero.hero-layered .fg-left {
+  clip-path: inset(0 50% 0 0);
+  transform: translate3d(calc(var(--fg-x) * -1), var(--fg-y), 0);
+}
+
+#hero.hero-layered .fg-right {
+  clip-path: inset(0 0 0 50%);
+  transform: translate3d(var(--fg-x), var(--fg-y), 0);
+}
+
+#hero.hero-layered .fg-side .photo-fg {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: auto;
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+/* CSS fallback corner flares, under the fg photo. */
+#hero.hero-layered .flare {
+  position: absolute;
+  width: clamp(280px, 46vw, 760px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(217, 161, 38, .34) 0%,
+    rgba(217, 161, 38, .16) 32%,
+    rgba(217, 161, 38, .05) 56%,
+    transparent 72%);
+  will-change: transform;
+}
+
+#hero.hero-layered .flare-left {
+  left: -16%;
+  bottom: -30%;
+  transform: translate3d(calc(var(--fg-x) * -1), var(--fg-y), 0);
+}
+
+#hero.hero-layered .flare-right {
+  right: -16%;
+  bottom: -30%;
+  transform: translate3d(var(--fg-x), var(--fg-y), 0);
+}
+
+/* ── end: badges + one line ──────────────────────────────────────────────── */
+
+#hero.hero-layered .layer-end {
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 10px;
+  padding: 0 clamp(16px, 4vw, 40px) calc(3svh + 8px);
+  opacity: var(--end-op);
+  transform: translate3d(0, var(--end-y), 0);
+  will-change: transform, opacity;
+}
+
+/* The end card lands on the keyboard stand now; a short bottom gradient keeps
+   the badges and the small print legible over it. */
+#hero.hero-layered .layer-end::before {
+  content: "";
+  position: absolute;
+  inset: 34% 0 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, .55) 42%, rgba(0, 0, 0, .82) 100%);
+  pointer-events: none;
+}
+
+/* While the script is running, keep the badges out of the tab order until
+   they are actually on screen. */
+html.js-motion #hero.hero-layered:not(.is-end) .layer-end {
+  visibility: hidden;
+}
+
+#hero.hero-layered .layer-end .hero-end-line {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+#hero.hero-layered .layer-end .stat-row {
+  margin: 0;
+  font-size: 14px;
+  gap: 4px 22px;
+  color: var(--text-2);
+}
+
+#hero.hero-layered .layer-end .more {
+  margin: 2px 0 0;
+  font-size: 15px;
+}
+
+/* ── small screens: shorter section, smaller movements, staged stack ─────── */
+
+@media (max-width: 767px) {
+  #hero.hero-layered {
+    --head-y: -34svh;
+    --head-font: clamp(23px, 6.6vw, 31px);
+    --head-lead: 15px;
+  }
+
+  html.js-motion #hero.hero-layered {
+    --head-y: 0svh;
+    --kbd-y: 9svh;
+    --pad-y: 66svh;
+    --head-font: clamp(30px, 8.4vw, 42px);
+    --head-lead: 16.5px;
+  }
+
+  #hero.hero-layered .layer-head {
+    place-content: center;
+    padding: 0 20px;
+  }
+
+  #hero.hero-layered .lead {
+    line-height: 1.42;
+  }
+
+  /* The phone frame is too tight for the stage edges: bg, keyboard, iPad,
+     headline, badges only. */
+  #hero.hero-layered .layer-fg { display: none; }
+
+  #hero.hero-layered .ipad-frame {
+    width: min(84vw, 62svh);
+  }
+
+  #hero.hero-layered .layer-end {
+    gap: 8px;
+  }
+
+  #hero.hero-layered .layer-end .stat-row {
+    font-size: 13px;
+    gap: 4px 14px;
+  }
+}
+
+/* Phones in portrait-narrow (≤360px) need a touch more air. */
+@media (max-width: 360px) {
+  #hero.hero-layered { --head-font: 23px; --head-lead: 14.5px; }
+  html.js-motion #hero.hero-layered { --head-font: 29px; --head-lead: 15.5px; }
+}
+
+/* ── short viewports ─────────────────────────────────────────────────────── */
+
+@media (min-width: 768px) and (max-height: 700px) {
+  #hero.hero-layered { --head-font: clamp(24px, 2.9vw, 40px); }
+  html.js-motion #hero.hero-layered { --head-font: clamp(34px, 5.2vw, 62px); }
+  #hero.hero-layered .ipad-frame { width: min(44vw, 700px, 56svh); }
+}
